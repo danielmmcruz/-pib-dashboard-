@@ -1,0 +1,178 @@
+// public/api.js — cliente da API para o dashboard
+
+const API = {
+  // ── AUTH ────────────────────────────────────────────────
+  _token: () => localStorage.getItem('pib_token'),
+  _user:  () => { try { return JSON.parse(localStorage.getItem('pib_user') || 'null'); } catch { return null; } },
+
+  _headers() {
+    return {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${this._token()}`
+    };
+  },
+
+  async _fetch(url, opts = {}) {
+    const res = await fetch(url, { ...opts, headers: { ...this._headers(), ...(opts.headers || {}) } });
+
+    // Token expirado → tenta refresh
+    if (res.status === 401) {
+      const refreshed = await this._refresh();
+      if (refreshed) {
+        const res2 = await fetch(url, { ...opts, headers: { ...this._headers(), ...(opts.headers || {}) } });
+        return res2;
+      } else {
+        this.logout();
+        return res;
+      }
+    }
+    return res;
+  },
+
+  async _refresh() {
+    const refresh_token = localStorage.getItem('pib_refresh');
+    if (!refresh_token) return false;
+    try {
+      const res = await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'refresh', refresh_token })
+      });
+      if (!res.ok) return false;
+      const data = await res.json();
+      localStorage.setItem('pib_token', data.token);
+      localStorage.setItem('pib_refresh', data.refresh_token);
+      return true;
+    } catch { return false; }
+  },
+
+  logout() {
+    localStorage.removeItem('pib_token');
+    localStorage.removeItem('pib_refresh');
+    localStorage.removeItem('pib_user');
+    window.location.replace('/login.html');
+  },
+
+  async getMe() {
+    const res = await this._fetch('/api/auth');
+    if (!res.ok) return null;
+    return res.json();
+  },
+
+  // ── DASHBOARD STATE ─────────────────────────────────────
+  async loadState(tab, mes, ano) {
+    const res = await this._fetch(`/api/dashboard?tab=${tab}&mes=${mes}&ano=${ano}`);
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data.dados;
+  },
+
+  async saveState(tab, mes, ano, dados) {
+    const res = await this._fetch('/api/dashboard', {
+      method: 'POST',
+      body: JSON.stringify({ tab, mes, ano, dados })
+    });
+    return res.ok;
+  },
+
+  // ── CHART DATA ──────────────────────────────────────────
+  async loadChart(tab, mes, ano) {
+    const res = await this._fetch(`/api/dashboard/chart?tab=${tab}&mes=${mes}&ano=${ano}`);
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data.pontos;
+  },
+
+  async saveChart(tab, mes, ano, pontos) {
+    const res = await this._fetch('/api/dashboard/chart', {
+      method: 'POST',
+      body: JSON.stringify({ tab, mes, ano, pontos })
+    });
+    return res.ok;
+  },
+
+  // ── FOUNDERS ────────────────────────────────────────────
+  async getEditions() {
+    const res = await this._fetch('/api/founders');
+    if (!res.ok) return [];
+    const data = await res.json();
+    return data.editions;
+  },
+
+  async createEdition(payload) {
+    const res = await this._fetch('/api/founders', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) return null;
+    return (await res.json()).edition;
+  },
+
+  async updateEdition(key, payload) {
+    const res = await this._fetch(`/api/founders?key=${key}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload)
+    });
+    return res.ok;
+  },
+
+  async deleteEdition(key) {
+    const res = await this._fetch(`/api/founders?key=${key}`, { method: 'DELETE' });
+    if (!res.ok) {
+      const d = await res.json();
+      throw new Error(d.error || 'Erro ao apagar');
+    }
+    return true;
+  },
+
+  async getPessoas(editionKey) {
+    const res = await this._fetch(`/api/founders/pessoas?key=${editionKey}`);
+    if (!res.ok) return [];
+    return (await res.json()).pessoas;
+  },
+
+  async addPessoa(editionKey, tipo, nome) {
+    const res = await this._fetch('/api/founders/pessoas', {
+      method: 'POST',
+      body: JSON.stringify({ edition_key: editionKey, tipo, nome })
+    });
+    if (!res.ok) return null;
+    return (await res.json()).pessoa;
+  },
+
+  async updatePessoa(id, nome) {
+    const res = await this._fetch('/api/founders/pessoas', {
+      method: 'PUT',
+      body: JSON.stringify({ id, nome })
+    });
+    return res.ok;
+  },
+
+  async deletePessoa(id) {
+    const res = await this._fetch(`/api/founders/pessoas?id=${id}`, { method: 'DELETE' });
+    return res.ok;
+  },
+
+  // ── USERS (admin) ────────────────────────────────────────
+  async getUsers() {
+    const res = await this._fetch('/api/users');
+    if (!res.ok) return [];
+    return (await res.json()).users;
+  },
+
+  async createUser(email, password, nome, papel = 'editor') {
+    const res = await this._fetch('/api/auth', {
+      method: 'POST',
+      body: JSON.stringify({ action: 'create_user', email, password, nome, papel })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    return data.user;
+  },
+
+  async deleteUser(id) {
+    const res = await this._fetch(`/api/users?id=${id}`, { method: 'DELETE' });
+    if (!res.ok) { const d = await res.json(); throw new Error(d.error); }
+    return true;
+  }
+};

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PIB The New College SP — Acesso</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:#080808;color:#F2F2F2;
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+}
+.container{width:100%;max-width:380px;padding:24px;}
+.brand{text-align:center;margin-bottom:40px;}
+.brand-name{
+  font-family:'Syne',sans-serif;font-size:14px;font-weight:800;
+  letter-spacing:.5px;color:#F2F2F2;line-height:1.3;
+}
+.brand-sub{font-size:11px;color:#444;margin-top:6px;letter-spacing:.3px;}
+.card{
+  background:#101010;border:1px solid rgba(255,255,255,0.07);
+  border-radius:14px;padding:32px 28px;
+}
+.card-title{
+  font-family:'Syne',sans-serif;font-size:18px;font-weight:800;
+  margin-bottom:6px;letter-spacing:-.5px;
+}
+.card-sub{font-size:12px;color:#555;margin-bottom:28px;}
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:11px;color:#555;text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:7px;}
+.field input{
+  width:100%;padding:11px 14px;
+  background:#161616;border:1px solid rgba(255,255,255,0.07);
+  border-radius:8px;color:#F2F2F2;font-size:14px;
+  font-family:'DM Sans',sans-serif;outline:none;transition:border-color .15s;
+}
+.field input:focus{border-color:rgba(255,255,255,0.2);}
+.field input::placeholder{color:#333;}
+.btn{
+  width:100%;padding:12px;margin-top:8px;
+  background:#F2F2F2;color:#080808;
+  border:none;border-radius:8px;
+  font-family:'Syne',sans-serif;font-size:13px;font-weight:800;
+  cursor:pointer;transition:opacity .15s;letter-spacing:.3px;
+}
+.btn:hover{opacity:.9;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.error{
+  margin-top:14px;padding:10px 14px;
+  background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);
+  border-radius:7px;font-size:12px;color:#ef4444;display:none;
+}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(0,0,0,0.2);border-top-color:#080808;border-radius:50%;animation:spin .6s linear infinite;margin-right:6px;vertical-align:middle;}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="brand">
+    <div class="brand-name">PIB THE NEW COLLEGE SP</div>
+    <div class="brand-sub">Campaign Dashboard</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Acessar</div>
+    <div class="card-sub">Entre com suas credenciais para continuar</div>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="email" placeholder="seu@email.com" autocomplete="email">
+    </div>
+    <div class="field">
+      <label>Senha</label>
+      <input type="password" id="password" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn" id="btn-login" onclick="login()">Entrar</button>
+    <div class="error" id="error-msg"></div>
+  </div>
+</div>
+<script>
+// Redireciona se já logado
+const token = localStorage.getItem('pib_token');
+if (token) {
+  fetch('/api/auth', { headers: { Authorization: `Bearer ${token}` } })
+    .then(r => r.ok ? window.location.replace('/') : null)
+    .catch(() => {});
+}
+
+document.getElementById('password').addEventListener('keydown', e => {
+  if (e.key === 'Enter') login();
+});
+document.getElementById('email').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('password').focus();
+});
+
+async function login() {
+  const email    = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const btn      = document.getElementById('btn-login');
+  const errEl    = document.getElementById('error-msg');
+
+  if (!email || !password) { showError('Preencha email e senha'); return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Entrando...';
+  errEl.style.display = 'none';
+
+  try {
+    const res = await fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'login', email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) { showError(data.error || 'Erro ao entrar'); return; }
+
+    localStorage.setItem('pib_token', data.token);
+    localStorage.setItem('pib_refresh', data.refresh_token);
+    localStorage.setItem('pib_user', JSON.stringify(data.user));
+    window.location.replace('/');
+  } catch (e) {
+    showError('Erro de conexão. Tente novamente.');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Entrar';
+  }
+}
+
+function showError(msg) {
+  const el = document.getElementById('error-msg');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+</script>
+</body>
+</html>

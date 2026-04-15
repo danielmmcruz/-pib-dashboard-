@@ -1,0 +1,41 @@
+// netlify/functions/_supabase.js
+// Cliente Supabase compartilhado entre todas as functions
+
+const { createClient } = require('@supabase/supabase-js');
+
+function getSupabase() {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_KEY;
+  if (!url || !key) throw new Error('SUPABASE_URL e SUPABASE_SERVICE_KEY são obrigatórios');
+  return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
+}
+
+// Verifica o JWT do usuário e retorna o user
+async function getUser(authHeader) {
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
+  const token = authHeader.replace('Bearer ', '');
+  const supabase = getSupabase();
+  const { data: { user }, error } = await supabase.auth.getUser(token);
+  if (error || !user) return null;
+  return user;
+}
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+};
+
+function ok(body, status = 200) {
+  return { statusCode: status, headers: { ...CORS, 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+}
+
+function err(msg, status = 400) {
+  return { statusCode: status, headers: { ...CORS, 'Content-Type': 'application/json' }, body: JSON.stringify({ error: msg }) };
+}
+
+function preflight() {
+  return { statusCode: 204, headers: CORS, body: '' };
+}
+
+module.exports = { getSupabase, getUser, ok, err, preflight };

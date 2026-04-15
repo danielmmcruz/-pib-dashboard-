@@ -1,0 +1,1878 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="supabase-url" content="SUPABASE_URL_PLACEHOLDER">
+<meta name="supabase-anon" content="SUPABASE_ANON_PLACEHOLDER">
+<title>PIB The New College SP — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:    #080808;
+  --s1:    #101010;
+  --s2:    #161616;
+  --s3:    #202020;
+  --s4:    #2a2a2a;
+  --border:  rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text:    #F2F2F2;
+  --text2:   #7a7a7a;
+  --text3:   #3d3d3d;
+  /* Status */
+  --good:    #22c55e;
+  --good-dim:rgba(34,197,94,0.12);
+  --warn:    #eab308;
+  --warn-dim:rgba(234,179,8,0.12);
+  --bad:     #ef4444;
+  --bad-dim: rgba(239,68,68,0.12);
+  /* neutral accent */
+  --accent:  #ffffff;
+  --dim:     rgba(255,255,255,0.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* ── SIDEBAR ── */
+aside{
+  position:fixed;top:0;left:0;bottom:0;width:176px;
+  background:var(--s1);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;padding:28px 0 24px;z-index:50;
+}
+.side-brand{padding:0 20px;margin-bottom:32px;}
+.side-brand-name{
+  font-family:'Syne',sans-serif;font-size:12px;font-weight:800;
+  color:var(--text);letter-spacing:.5px;line-height:1.3;
+}
+.side-brand-sub{font-size:10px;color:var(--text3);margin-top:4px;letter-spacing:.3px;}
+.side-label{
+  padding:0 20px;font-size:9px;text-transform:uppercase;
+  letter-spacing:1.5px;color:var(--text3);font-weight:600;
+  margin-bottom:6px;margin-top:16px;
+}
+.side-nav{display:flex;flex-direction:column;gap:1px;padding:0 8px;flex:1;}
+.nav-item{
+  width:100%;padding:9px 12px;border-radius:7px;
+  display:flex;align-items:center;gap:9px;
+  cursor:pointer;color:var(--text2);border:none;background:none;
+  font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;
+  text-align:left;transition:all .15s;position:relative;
+}
+.nav-item:hover{background:var(--s2);color:var(--text);}
+.nav-item.active{background:var(--s2);color:var(--text);}
+.nav-item.active::before{
+  content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:2px;height:16px;background:var(--text);border-radius:0 2px 2px 0;
+}
+.nav-dot{width:5px;height:5px;border-radius:50%;background:var(--text3);flex-shrink:0;transition:background .15s;}
+.nav-item.active .nav-dot{background:var(--text);}
+.side-footer{padding:0 20px;font-size:9px;color:var(--text3);letter-spacing:.5px;}
+
+/* ── WRAPPER ── */
+.wrapper{margin-left:176px;min-height:100vh;}
+
+/* ── HEADER ── */
+header{
+  padding:16px 36px;display:flex;align-items:center;
+  justify-content:space-between;border-bottom:1px solid var(--border);
+  background:rgba(8,8,8,0.94);backdrop-filter:blur(20px);
+  position:sticky;top:0;z-index:40;
+}
+.client-name{
+  font-family:'Syne',sans-serif;font-size:14px;font-weight:800;
+  letter-spacing:-.2px;color:var(--text);
+}
+.header-right{display:flex;align-items:center;gap:10px;}
+.period-filter{
+  display:flex;align-items:center;
+  background:var(--s2);border:1px solid var(--border2);border-radius:8px;overflow:hidden;
+}
+.pf-btn{background:none;border:none;padding:6px 10px;color:var(--text2);font-size:12px;cursor:pointer;transition:color .15s;}
+.pf-btn:hover{color:var(--text);}
+.pf-display{
+  padding:6px 14px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;
+  color:var(--text);min-width:108px;text-align:center;
+  border-left:1px solid var(--border);border-right:1px solid var(--border);
+}
+.today-display{
+  padding:6px 12px;font-size:11px;color:var(--text2);
+  background:var(--s2);border:1px solid var(--border);border-radius:8px;
+  display:flex;align-items:center;gap:6px;
+}
+.today-dot{width:6px;height:6px;border-radius:50%;background:var(--good);flex-shrink:0;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.ctabs{
+  display:flex;gap:2px;background:var(--s2);
+  border:1px solid var(--border);border-radius:7px;padding:2px;
+}
+.ctab{
+  padding:4px 13px;border-radius:5px;border:none;background:none;
+  font-size:11px;font-weight:600;color:var(--text2);cursor:pointer;
+  font-family:'DM Sans',sans-serif;transition:all .15s;
+}
+.ctab.on{background:var(--s4);color:var(--text);}
+
+/* ── PAGE ── */
+.page{display:none;padding:32px 36px 80px;}
+.page.visible{display:block;}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:24px;}
+.sec-title{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;letter-spacing:-1px;line-height:1.1;}
+.sec-title span{color:var(--text2);}
+.sec-sub{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:4px;}
+
+/* ── KPI GRID ── */
+.kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:20px;}
+@media(max-width:1300px){.kpi-row{grid-template-columns:repeat(3,1fr);}}
+
+.kpi{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:12px;padding:16px 18px;position:relative;overflow:hidden;
+  transition:border-color .15s;
+}
+.kpi:hover{border-color:var(--border2);}
+.kpi-label{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);font-weight:600;margin-bottom:8px;}
+.kpi-num{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;letter-spacing:-1px;line-height:1;}
+.kpi-num input{
+  background:none;border:none;outline:none;
+  font-family:'Syne',sans-serif;font-size:24px;font-weight:800;
+  letter-spacing:-1px;color:var(--text);width:100%;cursor:text;
+}
+.kpi-foot{display:flex;align-items:center;justify-content:space-between;margin-top:8px;}
+.kpi-goal{font-size:10px;color:var(--text3);}
+.kpi-goal input{
+  background:none;border:none;outline:none;
+  font-size:10px;color:var(--text3);width:64px;cursor:text;
+  font-family:'DM Sans',sans-serif;
+}
+.kpi-pct{font-size:10px;font-weight:700;padding:2px 6px;border-radius:3px;}
+.st-good{background:var(--good-dim);color:var(--good);}
+.st-warn{background:var(--warn-dim);color:var(--warn);}
+.st-bad {background:var(--bad-dim); color:var(--bad);}
+.st-neu {background:var(--dim);     color:var(--text2);}
+.kpi-bar{height:2px;background:var(--s3);border-radius:1px;margin-top:6px;overflow:hidden;}
+.kpi-fill{height:100%;border-radius:1px;transition:width .5s cubic-bezier(.4,0,.2,1),background .4s;}
+
+/* ── CARD ── */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.card-head{
+  padding:14px 18px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.card-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text2);font-weight:600;}
+.card-meta{font-size:10px;color:var(--text3);}
+.card-body{padding:18px;}
+
+/* ── DATE INPUT ── */
+.date-input-wrap{
+  display:flex;align-items:center;gap:6px;
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:7px;padding:5px 10px;
+}
+.date-input-wrap input[type=date]{
+  background:none;border:none;outline:none;
+  font-family:'DM Sans',sans-serif;font-size:11px;color:var(--text);
+  cursor:pointer;
+}
+.date-input-wrap input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.4;cursor:pointer;}
+
+/* ── TWO COL ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:20px;}
+
+/* ── CHART ── */
+.chart-wrap{padding:16px 18px 10px;}
+canvas{display:block;width:100%!important;}
+
+/* ── FUNNEL ── */
+.funnel-wrap{padding:20px 18px;display:flex;flex-direction:column;gap:16px;}
+.funnel-step{}
+.funnel-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;}
+.funnel-name{font-size:11px;font-weight:600;display:flex;align-items:center;gap:7px;}
+.funnel-dot{width:5px;height:5px;border-radius:50%;background:var(--text2);}
+.funnel-right{display:flex;align-items:center;gap:10px;}
+.funnel-val{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;}
+.funnel-val input{
+  background:none;border:none;outline:none;
+  font-family:'Syne',sans-serif;font-size:15px;font-weight:800;
+  color:var(--text);width:70px;text-align:right;cursor:text;
+}
+.funnel-goal{font-size:10px;color:var(--text3);}
+.funnel-goal input{
+  background:none;border:none;outline:none;
+  font-size:10px;color:var(--text3);width:50px;cursor:text;
+  font-family:'DM Sans',sans-serif;text-align:right;
+}
+.funnel-track{height:4px;background:var(--s3);border-radius:2px;overflow:hidden;}
+.funnel-prog{height:100%;border-radius:2px;transition:width .5s cubic-bezier(.4,0,.2,1),background .4s;}
+.funnel-conv{font-size:9px;color:var(--text3);margin-top:3px;text-align:right;}
+
+/* ── CHANNELS ── */
+.ch-list{display:flex;flex-direction:column;gap:14px;padding:18px;}
+.ch-row{display:flex;align-items:center;gap:12px;}
+.ch-mono{
+  width:32px;height:32px;border-radius:7px;
+  background:var(--s2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:700;color:var(--text2);flex-shrink:0;letter-spacing:-.3px;
+}
+.ch-info{flex:1;}
+.ch-name{font-size:12px;font-weight:600;margin-bottom:5px;}
+.ch-alloc{font-size:10px;color:var(--text3);}
+.ch-bar-wrap{height:3px;background:var(--s3);border-radius:2px;margin-top:4px;overflow:hidden;}
+.ch-fill{height:100%;border-radius:2px;transition:width .5s cubic-bezier(.4,0,.2,1);}
+.ch-vals{display:grid;grid-template-columns:repeat(3,72px);gap:4px;flex-shrink:0;}
+.ch-val{text-align:right;}
+.ch-val input{
+  background:none;border:none;outline:none;
+  font-family:'Syne',sans-serif;font-size:13px;font-weight:700;
+  color:var(--text);width:72px;text-align:right;cursor:text;
+}
+.ch-lbl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-top:1px;}
+
+/* ── CREATIVES ── */
+.cre-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.cre-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:24px;}
+.add-btn{
+  display:flex;align-items:center;gap:6px;padding:7px 14px;
+  border-radius:7px;border:1px dashed var(--border2);background:none;
+  color:var(--text2);font-size:11px;font-weight:500;cursor:pointer;
+  font-family:'DM Sans',sans-serif;transition:all .15s;
+}
+.add-btn:hover{border-color:rgba(255,255,255,0.25);color:var(--text);}
+.cre-card{background:var(--s1);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.cre-card:hover{border-color:var(--border2);}
+.cre-media{
+  width:100%;aspect-ratio:1.15;background:var(--s2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;cursor:pointer;position:relative;overflow:hidden;
+}
+.cre-media img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;cursor:pointer;}
+.cre-media video{width:100%;height:100%;position:absolute;inset:0;background:#000;object-fit:contain;cursor:default;}
+.cre-ph{display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--text3);z-index:1;}
+.cre-ph-icon{font-size:20px;}
+.cre-ph-txt{font-size:10px;text-align:center;line-height:1.5;}
+.cre-badge{
+  position:absolute;top:8px;left:8px;z-index:2;
+  padding:2px 8px;border-radius:3px;font-size:9px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.5px;
+  background:rgba(0,0,0,0.6);color:var(--text2);
+  border:1px solid var(--border);
+}
+.cre-body{padding:12px 14px;}
+.cre-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.cre-name input{
+  background:none;border:none;outline:none;
+  font-family:'Syne',sans-serif;font-size:12px;font-weight:700;
+  color:var(--text);width:150px;cursor:text;
+}
+.cre-del{background:none;border:none;color:var(--text3);cursor:pointer;font-size:13px;padding:2px 5px;border-radius:4px;transition:color .15s;}
+.cre-del:hover{color:var(--text2);}
+.ch-sel{
+  background:var(--s2);border:1px solid var(--border);border-radius:5px;
+  color:var(--text2);font-size:10px;padding:3px 7px;cursor:pointer;
+  font-family:'DM Sans',sans-serif;margin-bottom:8px;width:100%;
+}
+.ch-sel:focus{outline:none;border-color:var(--border2);}
+.cre-metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;}
+.cm{background:var(--s2);border-radius:6px;padding:7px 5px;text-align:center;}
+.cm input{
+  background:none;border:none;outline:none;
+  font-family:'Syne',sans-serif;font-size:13px;font-weight:700;
+  color:var(--text);width:100%;text-align:center;cursor:text;
+}
+.cm-lbl{font-size:8px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-top:2px;}
+.swap-btn{
+  position:absolute;bottom:6px;right:6px;z-index:10;
+  background:rgba(0,0,0,0.65);border:1px solid var(--border2);
+  color:var(--text2);font-size:9px;padding:4px 9px;border-radius:5px;
+  cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;
+  backdrop-filter:blur(4px);transition:all .15s;
+}
+.swap-btn:hover{color:var(--text);border-color:rgba(255,255,255,0.25);}
+
+/* ── NOTES ── */
+textarea.notes{
+  width:100%;background:var(--s1);border:1px solid var(--border);
+  border-radius:12px;padding:16px 18px;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:12px;line-height:1.7;
+  resize:vertical;min-height:90px;outline:none;transition:border-color .15s;
+  margin-bottom:24px;
+}
+textarea.notes:focus{border-color:var(--border2);}
+.notes-label{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);font-weight:600;margin-bottom:8px;}
+
+/* ── FOUNDERS ── */
+.ev-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;}
+.ev-big{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:12px;padding:20px;position:relative;overflow:hidden;
+}
+.ev-big:hover{border-color:var(--border2);}
+.ev-big-label{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);font-weight:600;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;}
+.ev-big-num input{
+  background:none;border:none;outline:none;
+  font-family:'Syne',sans-serif;font-size:40px;font-weight:800;
+  letter-spacing:-2px;color:var(--text);width:100%;cursor:text;line-height:1;
+}
+.ev-pbar{margin-top:10px;}
+.ev-pbar-top{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-bottom:5px;}
+.ev-pbar-top input{background:none;border:none;outline:none;font-size:10px;color:var(--text3);width:50px;cursor:text;font-family:'DM Sans',sans-serif;}
+.ev-track{height:3px;background:var(--s3);border-radius:2px;overflow:hidden;}
+.ev-fill{height:100%;border-radius:2px;transition:width .5s cubic-bezier(.4,0,.2,1),background .4s;}
+.ev-list-wrap{margin-top:14px;border-top:1px solid var(--border);padding-top:12px;}
+.ev-list-title{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:8px;}
+.ev-list{display:flex;flex-direction:column;gap:5px;max-height:160px;overflow-y:auto;}
+.ev-list::-webkit-scrollbar{width:3px;}
+.ev-list::-webkit-scrollbar-thumb{background:var(--s3);border-radius:2px;}
+.pessoa-row{display:flex;align-items:center;gap:7px;background:var(--s2);border-radius:6px;padding:6px 9px;}
+.pessoa-row input{background:none;border:none;outline:none;font-size:11px;color:var(--text);flex:1;cursor:text;font-family:'DM Sans',sans-serif;}
+.pessoa-num{font-size:10px;color:var(--text3);min-width:14px;}
+.pessoa-del{background:none;border:none;color:var(--text3);cursor:pointer;font-size:11px;padding:1px 4px;border-radius:3px;transition:color .15s;}
+.pessoa-del:hover{color:var(--text2);}
+.ev-add-btn{
+  margin-top:6px;width:100%;padding:6px;background:transparent;
+  border:1px dashed var(--border2);border-radius:6px;color:var(--text3);
+  font-size:10px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;transition:all .15s;
+}
+.ev-add-btn:hover{border-color:var(--border2);color:var(--text2);}
+.ed-tab{
+  padding:6px 14px;background:var(--s2);border:1px solid var(--border);
+  border-radius:6px 0 0 6px;color:var(--text2);font-size:11px;font-weight:600;
+  cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;
+  border-right:none;
+}
+.ed-tab:hover{border-color:var(--border2);color:var(--text);}
+.ed-tab.on{background:var(--s3);border-color:var(--border2);color:var(--text);}
+.ed-tab-name{
+  outline:none;cursor:pointer;min-width:60px;display:inline-block;
+  border-radius:2px;padding:0 2px;
+}
+.ed-tab-name:focus{background:rgba(255,255,255,0.06);cursor:text;}
+.ed-del{
+  padding:6px 9px;background:var(--s2);border:1px solid var(--border);
+  border-radius:0 6px 6px 0;color:var(--text3);font-size:11px;
+  cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;
+  line-height:1;
+}
+.ed-del:hover{color:var(--bad);border-color:var(--border2);background:var(--s3);}
+.ed-tab-wrap + .ed-tab-wrap{ margin-left:6px; }
+
+/* ── SAVE ── */
+.save-btn{
+  position:fixed;bottom:24px;right:28px;padding:10px 22px;border-radius:8px;
+  background:var(--text);color:var(--bg);border:none;
+  font-family:'Syne',sans-serif;font-size:12px;font-weight:700;cursor:pointer;
+  z-index:200;transition:all .2s;letter-spacing:.3px;
+  box-shadow:0 6px 24px rgba(0,0,0,.5);
+}
+.save-btn:hover{transform:translateY(-1px);}
+.save-btn.ok{background:var(--good);color:#fff;}
+
+input[type=file]{display:none;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--s3);border-radius:2px;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.page.visible .kpi{animation:fadeUp .3s both;}
+.page.visible .kpi:nth-child(1){animation-delay:.03s}
+.page.visible .kpi:nth-child(2){animation-delay:.06s}
+.page.visible .kpi:nth-child(3){animation-delay:.09s}
+.page.visible .kpi:nth-child(4){animation-delay:.12s}
+.page.visible .kpi:nth-child(5){animation-delay:.15s}
+.page.visible .kpi:nth-child(6){animation-delay:.18s}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside>
+  <div class="side-brand">
+    <div class="side-brand-name">PIB THE NEW COLLEGE SP</div>
+    <div class="side-brand-sub">Campaign Dashboard</div>
+  </div>
+  <div class="side-label">Seções</div>
+  <nav class="side-nav">
+    <button class="nav-item active" id="nav-grad" onclick="showPage('grad',this)">
+      <div class="nav-dot"></div>Graduação
+    </button>
+    <button class="nav-item" id="nav-mba" onclick="showPage('mba',this)">
+      <div class="nav-dot"></div>MBA
+    </button>
+    <button class="nav-item" id="nav-founders" onclick="showPage('founders',this)">
+      <div class="nav-dot"></div>Founders Experience
+    </button>
+  </nav>
+</aside>
+
+<div class="wrapper">
+
+<!-- HEADER -->
+<header>
+  <div class="client-name">PIB THE NEW COLLEGE SP</div>
+  <div class="header-right">
+    <div id="user-bar" style="display:flex;align-items:center;gap:8px;"></div>
+    <div class="date-input-wrap">
+      <span style="font-size:10px;color:var(--text3);letter-spacing:.5px;">HOJE</span>
+      <input type="date" id="today-input" oninput="onDateChange()">
+    </div>
+    <div class="period-filter">
+      <button class="pf-btn" onclick="changeMonth(-1)">‹</button>
+      <div class="pf-display" id="pf-display">Abril 2026</div>
+      <button class="pf-btn" onclick="changeMonth(1)">›</button>
+    </div>
+    <div class="ctabs">
+      <button class="ctab on" id="ctab-grad" onclick="showPage('grad',null)">Graduação</button>
+      <button class="ctab" id="ctab-mba" onclick="showPage('mba',null)">MBA</button>
+      <button class="ctab" id="ctab-founders" onclick="showPage('founders',null)">Founders</button>
+    </div>
+  </div>
+</header>
+
+<!-- ══════ GRADUAÇÃO ══════ -->
+<div class="page visible" id="page-grad">
+  <div class="sec-head">
+    <div>
+      <div class="sec-title">Graduação <span id="grad-period-title">Abril 2026</span></div>
+      <div class="sec-sub" id="grad-progress-label">—</div>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-label">Leads Gerados</div>
+      <div class="kpi-num"><input id="g-leads" type="text" value="0" oninput="recalc()"></div>
+      <div class="kpi-foot">
+        <div class="kpi-goal">Meta: <input id="g-goal-leads" type="text" value="2000" oninput="recalc()"></div>
+        <div class="kpi-pct st-neu" id="g-pct-leads">—</div>
+      </div>
+      <div class="kpi-bar"><div class="kpi-fill" id="g-bar-leads" style="width:0%"></div></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Investimento</div>
+      <div class="kpi-num"><input id="g-invest" type="text" value="R$ 0" oninput="recalc()"></div>
+      <div class="kpi-foot">
+        <div class="kpi-goal">Verba: <input id="g-goal-invest" type="text" value="40000" oninput="recalc()"></div>
+        <div class="kpi-pct st-neu" id="g-pct-invest">—</div>
+      </div>
+      <div class="kpi-bar"><div class="kpi-fill" id="g-bar-invest" style="width:0%"></div></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">CPL Médio</div>
+      <div class="kpi-num"><input id="g-cpl" type="text" value="R$ —"></div>
+      <div class="kpi-foot">
+        <div class="kpi-goal">Meta CPL: <input id="g-goal-cpl" type="text" value="20" oninput="recalc()"></div>
+        <div class="kpi-pct st-neu" id="g-pct-cpl">—</div>
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Inscritos</div>
+      <div class="kpi-num"><input id="g-inscritos" type="text" value="0" oninput="recalc()"></div>
+      <div class="kpi-foot">
+        <div class="kpi-goal">Meta: <input id="g-goal-inscritos" type="text" value="400" oninput="recalc()"></div>
+        <div class="kpi-pct st-neu" id="g-pct-inscritos">—</div>
+      </div>
+      <div class="kpi-bar"><div class="kpi-fill" id="g-bar-inscritos" style="width:0%"></div></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Matriculados</div>
+      <div class="kpi-num"><input id="g-matr" type="text" value="0" oninput="recalc()"></div>
+      <div class="kpi-foot">
+        <div class="kpi-goal">Meta: <input id="g-goal-matr" type="text" value="50" oninput="recalc()"></div>
+        <div class="kpi-pct st-neu" id="g-pct-matr">—</div>
+      </div>
+      <div class="kpi-bar"><div class="kpi-fill" id="g-bar-matr" style="width:0%"></div></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Tx. Conversão</div>
+      <div class="kpi-num"><input id="g-txconv" type="text" value="—%"></div>
+      <div class="kpi-foot">
+        <div class="kpi-goal">Meta: <input id="g-goal-txconv" type="text" value="1.66" oninput="recalc()">%</div>
+        <div class="kpi-pct st-neu" id="g-pct-txconv">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart + Funnel -->
+  <div class="two-col">
+    <div class="card">
+      <div class="card-head"><div class="card-title">Evolução de Leads</div><div class="card-meta">Clique no gráfico para inserir</div></div>
+      <div class="chart-wrap"><canvas id="chart-grad" height="170"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">Funil de Captação</div></div>
+      <div class="funnel-wrap">
+        <div class="funnel-step">
+          <div class="funnel-top">
+            <div class="funnel-name"><div class="funnel-dot"></div>Leads</div>
+            <div class="funnel-right">
+              <div class="funnel-val"><input id="f-g-leads" type="text" value="0" oninput="recalcFunnel('g')"></div>
+              <div class="funnel-goal">/ <input id="f-g-goal-leads" type="text" value="2000" oninput="recalcFunnel('g')"></div>
+            </div>
+          </div>
+          <div class="funnel-track"><div class="funnel-prog" id="fp-g-leads" style="width:0%"></div></div>
+        </div>
+        <div class="funnel-step">
+          <div class="funnel-top">
+            <div class="funnel-name"><div class="funnel-dot"></div>Inscritos</div>
+            <div class="funnel-right">
+              <div class="funnel-val"><input id="f-g-inscritos" type="text" value="0" oninput="recalcFunnel('g')"></div>
+              <div class="funnel-goal">/ <input id="f-g-goal-inscritos" type="text" value="400" oninput="recalcFunnel('g')"></div>
+            </div>
+          </div>
+          <div class="funnel-track"><div class="funnel-prog" id="fp-g-inscritos" style="width:0%"></div></div>
+          <div class="funnel-conv" id="fc-g-1">Conv. leads→inscritos: —</div>
+        </div>
+        <div class="funnel-step">
+          <div class="funnel-top">
+            <div class="funnel-name"><div class="funnel-dot"></div>Matriculados</div>
+            <div class="funnel-right">
+              <div class="funnel-val"><input id="f-g-matr" type="text" value="0" oninput="recalcFunnel('g')"></div>
+              <div class="funnel-goal">/ <input id="f-g-goal-matr" type="text" value="50" oninput="recalcFunnel('g')"></div>
+            </div>
+          </div>
+          <div class="funnel-track"><div class="funnel-prog" id="fp-g-matr" style="width:0%"></div></div>
+          <div class="funnel-conv" id="fc-g-2">Conv. inscritos→matric.: —</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Channels -->
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-head"><div class="card-title">Performance por Canal</div></div>
+    <div class="ch-list">
+      <div class="ch-row">
+        <div class="ch-mono">Me</div>
+        <div class="ch-info">
+          <div class="ch-name">Meta Ads <span class="ch-alloc">50% · <input id="ch-g-meta-alloc" type="text" value="R$ 30.000" style="background:none;border:none;outline:none;font-size:10px;color:var(--text3);width:70px;cursor:text;font-family:'DM Sans',sans-serif;"></span></div>
+          <div class="ch-bar-wrap"><div class="ch-fill" style="background:rgba(255,255,255,0.35);width:0%" id="ch-g-meta-bar"></div></div>
+        </div>
+        <div class="ch-vals">
+          <div class="ch-val"><input id="ch-g-meta-spend" type="text" value="—"><div class="ch-lbl">Gasto</div></div>
+          <div class="ch-val"><input id="ch-g-meta-leads" type="text" value="—" oninput="updateChBar('g','meta')"><div class="ch-lbl">Leads</div></div>
+          <div class="ch-val"><input id="ch-g-meta-cpl" type="text" value="—"><div class="ch-lbl">CPL</div></div>
+        </div>
+      </div>
+      <div class="ch-row">
+        <div class="ch-mono">TT</div>
+        <div class="ch-info">
+          <div class="ch-name">TikTok Ads <span class="ch-alloc">15% · <input id="ch-g-tiktok-alloc" type="text" value="R$ 9.000" style="background:none;border:none;outline:none;font-size:10px;color:var(--text3);width:70px;cursor:text;font-family:'DM Sans',sans-serif;"></span></div>
+          <div class="ch-bar-wrap"><div class="ch-fill" style="background:rgba(255,255,255,0.2);width:0%" id="ch-g-tiktok-bar"></div></div>
+        </div>
+        <div class="ch-vals">
+          <div class="ch-val"><input id="ch-g-tiktok-spend" type="text" value="—"><div class="ch-lbl">Gasto</div></div>
+          <div class="ch-val"><input id="ch-g-tiktok-leads" type="text" value="—" oninput="updateChBar('g','tiktok')"><div class="ch-lbl">Leads</div></div>
+          <div class="ch-val"><input id="ch-g-tiktok-cpl" type="text" value="—"><div class="ch-lbl">CPL</div></div>
+        </div>
+      </div>
+      <div class="ch-row">
+        <div class="ch-mono">Gg</div>
+        <div class="ch-info">
+          <div class="ch-name">Google Ads <span class="ch-alloc">35% · <input id="ch-g-google-alloc" type="text" value="R$ 21.000" style="background:none;border:none;outline:none;font-size:10px;color:var(--text3);width:70px;cursor:text;font-family:'DM Sans',sans-serif;"></span></div>
+          <div class="ch-bar-wrap"><div class="ch-fill" style="background:rgba(255,255,255,0.28);width:0%" id="ch-g-google-bar"></div></div>
+        </div>
+        <div class="ch-vals">
+          <div class="ch-val"><input id="ch-g-google-spend" type="text" value="—"><div class="ch-lbl">Gasto</div></div>
+          <div class="ch-val"><input id="ch-g-google-leads" type="text" value="—" oninput="updateChBar('g','google')"><div class="ch-lbl">Leads</div></div>
+          <div class="ch-val"><input id="ch-g-google-cpl" type="text" value="—"><div class="ch-lbl">CPL</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Creatives -->
+  <div class="cre-head">
+    <div class="notes-label" style="margin:0">Criativos em Veiculação</div>
+    <button class="add-btn" onclick="addCreative('grad')">+ Adicionar</button>
+  </div>
+  <div class="cre-grid" id="creatives-grad"></div>
+
+  <div class="notes-label">Observações</div>
+  <textarea class="notes" id="notes-grad">• 4º Founders Experience: 22/04 — LP e anúncios no ar
+• Fechamento captação 2º sem: 30/04
+• Acompanhar taxa lead → inscrito semanalmente</textarea>
+</div>
+
+
+<!-- ══════ MBA ══════ -->
+<div class="page" id="page-mba">
+  <div class="sec-head">
+    <div>
+      <div class="sec-title">MBA <span id="mba-period-title">Abril 2026</span></div>
+      <div class="sec-sub" id="mba-progress-label">—</div>
+    </div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-label">Leads Gerados</div>
+      <div class="kpi-num"><input id="m-leads" type="text" value="0" oninput="recalc()"></div>
+      <div class="kpi-foot">
+        <div class="kpi-goal">Meta: <input id="m-goal-leads" type="text" value="2000" oninput="recalc()"></div>
+        <div class="kpi-pct st-neu" id="m-pct-leads">—</div>
+      </div>
+      <div class="kpi-bar"><div class="kpi-fill" id="m-bar-leads" style="width:0%"></div></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Investimento</div>
+      <div class="kpi-num"><input id="m-invest" type="text" value="R$ 0" oninput="recalc()"></div>
+      <div class="kpi-foot">
+        <div class="kpi-goal">Verba: <input id="m-goal-invest" type="text" value="40000" oninput="recalc()"></div>
+        <div class="kpi-pct st-neu" id="m-pct-invest">—</div>
+      </div>
+      <div class="kpi-bar"><div class="kpi-fill" id="m-bar-invest" style="width:0%"></div></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">CPL Médio</div>
+      <div class="kpi-num"><input id="m-cpl" type="text" value="R$ —"></div>
+      <div class="kpi-foot">
+        <div class="kpi-goal">Meta CPL: <input id="m-goal-cpl" type="text" value="20" oninput="recalc()"></div>
+        <div class="kpi-pct st-neu" id="m-pct-cpl">—</div>
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Inscritos</div>
+      <div class="kpi-num"><input id="m-inscritos" type="text" value="0" oninput="recalc()"></div>
+      <div class="kpi-foot">
+        <div class="kpi-goal">Meta: <input id="m-goal-inscritos" type="text" value="400" oninput="recalc()"></div>
+        <div class="kpi-pct st-neu" id="m-pct-inscritos">—</div>
+      </div>
+      <div class="kpi-bar"><div class="kpi-fill" id="m-bar-inscritos" style="width:0%"></div></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Matriculados</div>
+      <div class="kpi-num"><input id="m-matr" type="text" value="0" oninput="recalc()"></div>
+      <div class="kpi-foot">
+        <div class="kpi-goal">Meta: <input id="m-goal-matr" type="text" value="40" oninput="recalc()"></div>
+        <div class="kpi-pct st-neu" id="m-pct-matr">—</div>
+      </div>
+      <div class="kpi-bar"><div class="kpi-fill" id="m-bar-matr" style="width:0%"></div></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Tx. Conversão</div>
+      <div class="kpi-num"><input id="m-txconv" type="text" value="—%"></div>
+      <div class="kpi-foot">
+        <div class="kpi-goal">Meta: <input id="m-goal-txconv" type="text" value="1.3" oninput="recalc()">%</div>
+        <div class="kpi-pct st-neu" id="m-pct-txconv">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-head"><div class="card-title">Evolução de Leads</div><div class="card-meta">Clique para inserir</div></div>
+      <div class="chart-wrap"><canvas id="chart-mba" height="170"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">Funil de Captação</div></div>
+      <div class="funnel-wrap">
+        <div class="funnel-step">
+          <div class="funnel-top">
+            <div class="funnel-name"><div class="funnel-dot"></div>Leads</div>
+            <div class="funnel-right">
+              <div class="funnel-val"><input id="f-m-leads" type="text" value="0" oninput="recalcFunnel('m')"></div>
+              <div class="funnel-goal">/ <input id="f-m-goal-leads" type="text" value="2000" oninput="recalcFunnel('m')"></div>
+            </div>
+          </div>
+          <div class="funnel-track"><div class="funnel-prog" id="fp-m-leads" style="width:0%"></div></div>
+        </div>
+        <div class="funnel-step">
+          <div class="funnel-top">
+            <div class="funnel-name"><div class="funnel-dot"></div>Inscritos</div>
+            <div class="funnel-right">
+              <div class="funnel-val"><input id="f-m-inscritos" type="text" value="0" oninput="recalcFunnel('m')"></div>
+              <div class="funnel-goal">/ <input id="f-m-goal-inscritos" type="text" value="400" oninput="recalcFunnel('m')"></div>
+            </div>
+          </div>
+          <div class="funnel-track"><div class="funnel-prog" id="fp-m-inscritos" style="width:0%"></div></div>
+          <div class="funnel-conv" id="fc-m-1">Conv. leads→inscritos: —</div>
+        </div>
+        <div class="funnel-step">
+          <div class="funnel-top">
+            <div class="funnel-name"><div class="funnel-dot"></div>Matriculados</div>
+            <div class="funnel-right">
+              <div class="funnel-val"><input id="f-m-matr" type="text" value="0" oninput="recalcFunnel('m')"></div>
+              <div class="funnel-goal">/ <input id="f-m-goal-matr" type="text" value="40" oninput="recalcFunnel('m')"></div>
+            </div>
+          </div>
+          <div class="funnel-track"><div class="funnel-prog" id="fp-m-matr" style="width:0%"></div></div>
+          <div class="funnel-conv" id="fc-m-2">Conv. inscritos→matric.: —</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-head"><div class="card-title">Performance por Canal</div></div>
+    <div class="ch-list">
+      <div class="ch-row">
+        <div class="ch-mono">Me</div>
+        <div class="ch-info">
+          <div class="ch-name">Meta Ads <span class="ch-alloc">40% · <input id="ch-m-meta-alloc" type="text" value="R$ 24.000" style="background:none;border:none;outline:none;font-size:10px;color:var(--text3);width:70px;cursor:text;font-family:'DM Sans',sans-serif;"></span></div>
+          <div class="ch-bar-wrap"><div class="ch-fill" style="background:rgba(255,255,255,0.35);width:0%" id="ch-m-meta-bar"></div></div>
+        </div>
+        <div class="ch-vals">
+          <div class="ch-val"><input id="ch-m-meta-spend" type="text" value="—"><div class="ch-lbl">Gasto</div></div>
+          <div class="ch-val"><input id="ch-m-meta-leads" type="text" value="—" oninput="updateChBar('m','meta')"><div class="ch-lbl">Leads</div></div>
+          <div class="ch-val"><input id="ch-m-meta-cpl" type="text" value="—"><div class="ch-lbl">CPL</div></div>
+        </div>
+      </div>
+      <div class="ch-row">
+        <div class="ch-mono">Li</div>
+        <div class="ch-info">
+          <div class="ch-name">LinkedIn Ads <span class="ch-alloc">30% · <input id="ch-m-linkedin-alloc" type="text" value="R$ 18.000" style="background:none;border:none;outline:none;font-size:10px;color:var(--text3);width:70px;cursor:text;font-family:'DM Sans',sans-serif;"></span></div>
+          <div class="ch-bar-wrap"><div class="ch-fill" style="background:rgba(255,255,255,0.2);width:0%" id="ch-m-linkedin-bar"></div></div>
+        </div>
+        <div class="ch-vals">
+          <div class="ch-val"><input id="ch-m-linkedin-spend" type="text" value="—"><div class="ch-lbl">Gasto</div></div>
+          <div class="ch-val"><input id="ch-m-linkedin-leads" type="text" value="—" oninput="updateChBar('m','linkedin')"><div class="ch-lbl">Leads</div></div>
+          <div class="ch-val"><input id="ch-m-linkedin-cpl" type="text" value="—"><div class="ch-lbl">CPL</div></div>
+        </div>
+      </div>
+      <div class="ch-row">
+        <div class="ch-mono">Gg</div>
+        <div class="ch-info">
+          <div class="ch-name">Google Ads <span class="ch-alloc">30% · <input id="ch-m-google-alloc" type="text" value="R$ 18.000" style="background:none;border:none;outline:none;font-size:10px;color:var(--text3);width:70px;cursor:text;font-family:'DM Sans',sans-serif;"></span></div>
+          <div class="ch-bar-wrap"><div class="ch-fill" style="background:rgba(255,255,255,0.28);width:0%" id="ch-m-google-bar"></div></div>
+        </div>
+        <div class="ch-vals">
+          <div class="ch-val"><input id="ch-m-google-spend" type="text" value="—"><div class="ch-lbl">Gasto</div></div>
+          <div class="ch-val"><input id="ch-m-google-leads" type="text" value="—" oninput="updateChBar('m','google')"><div class="ch-lbl">Leads</div></div>
+          <div class="ch-val"><input id="ch-m-google-cpl" type="text" value="—"><div class="ch-lbl">CPL</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cre-head">
+    <div class="notes-label" style="margin:0">Criativos em Veiculação</div>
+    <button class="add-btn" onclick="addCreative('mba')">+ Adicionar</button>
+  </div>
+  <div class="cre-grid" id="creatives-mba"></div>
+
+  <div class="notes-label">Observações</div>
+  <textarea class="notes" id="notes-mba">• LinkedIn InMail: contatos Daniel Barbon — exportar lista pós campanha
+• Leads Theo: base aquecida — prioridade no follow-up
+• Evento presencial captação: 19–25/04
+• Anúncio 01: "Seu negócio cresce. Mas seu patrimônio cresce junto?" — Mohamed
+• Anúncio 02: "Crescer não é escalar."</textarea>
+</div>
+
+
+<!-- ══════ FOUNDERS ══════ -->
+<div class="page" id="page-founders">
+  <div class="sec-head">
+    <div>
+      <div class="sec-title">Founders <span>Experience</span></div>
+      <div class="sec-sub" id="founders-period-label">Abril 2026</div>
+    </div>
+    <button onclick="addEdition()" style="padding:8px 18px;border-radius:7px;background:transparent;border:1px solid var(--border2);color:var(--text2);font-family:'Syne',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all .15s;" onmouseenter="this.style.color='var(--text)'" onmouseleave="this.style.color='var(--text2)'">+ Nova Edição</button>
+  </div>
+
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;" id="edition-tabs"></div>
+
+  <!-- Event info -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;">
+    <div class="card"><div class="card-body" style="padding:14px 16px;"><div class="kpi-label">Nome</div><input id="ev-nome" type="text" value="4º Founders Experience" style="background:none;border:none;outline:none;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text);width:100%;margin-top:4px;cursor:text;"></div></div>
+    <div class="card"><div class="card-body" style="padding:14px 16px;"><div class="kpi-label">Data</div><input id="ev-data" type="text" value="22/04/2026" style="background:none;border:none;outline:none;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text);width:100%;margin-top:4px;cursor:text;"></div></div>
+    <div class="card"><div class="card-body" style="padding:14px 16px;"><div class="kpi-label">Local</div><input id="ev-local" type="text" value="São Paulo, SP" style="background:none;border:none;outline:none;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text);width:100%;margin-top:4px;cursor:text;"></div></div>
+    <div class="card"><div class="card-body" style="padding:14px 16px;"><div class="kpi-label">Capacidade</div><input id="ev-cap" type="text" value="100" oninput="recalcFounders()" style="background:none;border:none;outline:none;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text);width:100%;margin-top:4px;cursor:text;"></div></div>
+  </div>
+
+  <!-- 3 big KPIs -->
+  <div class="ev-grid3">
+    <!-- Convidados -->
+    <div class="ev-big">
+      <div class="ev-big-label">Convidados <span style="font-size:9px;color:var(--text3);">TOTAL</span></div>
+      <div class="ev-big-num"><input id="ev-convidados" type="text" value="0" oninput="recalcFounders()"></div>
+      <div class="ev-pbar">
+        <div class="ev-pbar-top"><span>Meta: <input id="ev-meta-conv" type="text" value="200" oninput="recalcFounders()"></span><span id="ev-pct-conv" style="font-weight:700;color:var(--text2);">0%</span></div>
+        <div class="ev-track"><div class="ev-fill" id="ev-bar-conv" style="width:0%"></div></div>
+      </div>
+      <div class="ev-list-wrap">
+        <div class="ev-list-title">Lista</div>
+        <div class="ev-list" id="list-convidados"></div>
+        <button class="ev-add-btn" onclick="addPessoa('convidados')">+ Adicionar convidado</button>
+      </div>
+    </div>
+    <!-- Confirmados -->
+    <div class="ev-big">
+      <div class="ev-big-label">Confirmados <span style="font-size:9px;color:var(--text3);">PRESENÇA</span></div>
+      <div class="ev-big-num"><input id="ev-confirmados" type="text" value="0" oninput="recalcFounders()"></div>
+      <div class="ev-pbar">
+        <div class="ev-pbar-top"><span>Meta: <input id="ev-meta-conf" type="text" value="100" oninput="recalcFounders()"></span><span id="ev-pct-conf" style="font-weight:700;color:var(--text2);">0%</span></div>
+        <div class="ev-track"><div class="ev-fill" id="ev-bar-conf" style="width:0%"></div></div>
+      </div>
+      <div class="ev-list-wrap">
+        <div class="ev-list-title">Lista</div>
+        <div class="ev-list" id="list-confirmados"></div>
+        <button class="ev-add-btn" onclick="addPessoa('confirmados')">+ Adicionar confirmado</button>
+      </div>
+    </div>
+    <!-- Pagantes -->
+    <div class="ev-big">
+      <div class="ev-big-label">Pagantes <span style="font-size:9px;color:var(--text3);">RECEITA</span></div>
+      <div class="ev-big-num"><input id="ev-pagantes" type="text" value="0" oninput="recalcFounders()"></div>
+      <div class="ev-pbar">
+        <div class="ev-pbar-top"><span>Meta: <input id="ev-meta-pag" type="text" value="50" oninput="recalcFounders()"></span><span id="ev-pct-pag" style="font-weight:700;color:var(--text2);">0%</span></div>
+        <div class="ev-track"><div class="ev-fill" id="ev-bar-pag" style="width:0%"></div></div>
+      </div>
+      <div style="margin-top:10px;display:flex;justify-content:space-between;font-size:10px;color:var(--text3);">
+        <span>Ticket médio</span>
+        <input id="ev-ticket" type="text" value="R$ —" style="background:none;border:none;outline:none;color:var(--text2);font-size:10px;width:70px;text-align:right;cursor:text;font-family:'DM Sans',sans-serif;">
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:5px;">
+        <span>Receita total</span><span id="ev-receita" style="font-weight:600;color:var(--text);">R$ —</span>
+      </div>
+      <div class="ev-list-wrap">
+        <div class="ev-list-title">Lista</div>
+        <div class="ev-list" id="list-pagantes"></div>
+        <button class="ev-add-btn" onclick="addPessoa('pagantes')">+ Adicionar pagante</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Conversion metrics -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;">
+    <div class="card"><div class="card-body" style="padding:14px 16px;"><div class="kpi-label">Taxa Confirmação</div><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-top:4px;" id="ev-tx-conf">—%</div><div style="font-size:9px;color:var(--text3);margin-top:3px;">Confirmados / Convidados</div></div></div>
+    <div class="card"><div class="card-body" style="padding:14px 16px;"><div class="kpi-label">Taxa Pagamento</div><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-top:4px;" id="ev-tx-pag">—%</div><div style="font-size:9px;color:var(--text3);margin-top:3px;">Pagantes / Confirmados</div></div></div>
+    <div class="card"><div class="card-body" style="padding:14px 16px;"><div class="kpi-label">Ocupação</div><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-top:4px;" id="ev-tx-ocup">—%</div><div style="font-size:9px;color:var(--text3);margin-top:3px;">Confirmados / Capacidade</div></div></div>
+    <div class="card"><div class="card-body" style="padding:14px 16px;"><div class="kpi-label">No-show Estimado</div><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-top:4px;" id="ev-noshow">—</div><div style="font-size:9px;color:var(--text3);margin-top:3px;">Confirmados − Pagantes</div></div></div>
+  </div>
+
+  <div class="notes-label">Observações do Evento</div>
+  <textarea class="notes" id="notes-founders">• Subir LP e anúncios: 01/04
+• Founders Experience — principal evento de captação
+• Acompanhar confirmações diariamente a partir de 15/04
+• Definir palestrantes e agenda até 10/04</textarea>
+</div>
+
+</div><!-- /wrapper -->
+
+<button class="save-btn" onclick="saveAll()" id="save-btn">Salvar</button>
+<input type="file" id="file-input" accept="image/*,video/*" onchange="handleFile(event)">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="/api.js"></script>
+<script>
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+const MONTHS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+let curMonth = 3, curYear = 2026;
+let todayDate = new Date(); // updated by user
+
+function getPeriodKey(){ return `pib-${curMonth}-${curYear}`; }
+function getDaysInMonth(){ return new Date(curYear, curMonth+1, 0).getDate(); }
+
+// ─────────────────────────────────────────────
+// DATE / PERIOD INTELLIGENCE
+// ─────────────────────────────────────────────
+function initDate(){
+  const d = new Date();
+  const stored = localStorage.getItem('pib-today');
+  if(stored){ todayDate = new Date(stored + 'T12:00:00'); }
+  else { todayDate = d; }
+  const inp = document.getElementById('today-input');
+  if(inp) inp.value = fmtDateInput(todayDate);
+  syncPeriodToToday();
+}
+
+function fmtDateInput(d){
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function onDateChange(){
+  const val = document.getElementById('today-input').value;
+  if(!val) return;
+  todayDate = new Date(val + 'T12:00:00');
+  localStorage.setItem('pib-today', val);
+  recalc();
+  recalcFunnel('g'); recalcFunnel('m');
+}
+
+function syncPeriodToToday(){
+  curMonth = todayDate.getMonth();
+  curYear  = todayDate.getFullYear();
+  updatePeriodDisplay();
+}
+
+// Days elapsed ratio: how far are we through the month?
+function monthElapsedRatio(){
+  const isCurrentMonth = (todayDate.getMonth()===curMonth && todayDate.getFullYear()===curYear);
+  if(!isCurrentMonth) return 1; // past months = full
+  const day = todayDate.getDate();
+  const total = getDaysInMonth();
+  return day / total;
+}
+
+// Smart status: compares actual vs expected pace
+// pace = elapsed / 1 → expected pct of goal reached by now
+// actual = val / goal
+// if actual >= pace*0.9 → good; >= pace*0.5 → warn; else bad
+function smartStatus(val, goal, invertGood){
+  if(!goal || isNaN(val)) return 'st-neu';
+  const actual = val / goal;
+  const pace   = monthElapsedRatio();
+  if(invertGood){
+    // CPL: lower is better — if actual < goal it's good
+    if(val <= goal) return 'st-good';
+    if(val <= goal * 1.3) return 'st-warn';
+    return 'st-bad';
+  }
+  if(actual >= Math.max(pace * 0.9, 0.05)) return 'st-good';
+  if(actual >= Math.max(pace * 0.5, 0.02)) return 'st-warn';
+  if(actual === 0 && pace < 0.1) return 'st-neu'; // very early in month
+  return 'st-bad';
+}
+
+function statusColor(cls){
+  if(cls==='st-good') return 'var(--good)';
+  if(cls==='st-warn') return 'var(--warn)';
+  if(cls==='st-bad')  return 'var(--bad)';
+  return 'rgba(255,255,255,0.2)';
+}
+
+function progressLabel(){
+  const pct = Math.round(monthElapsedRatio()*100);
+  const period = `${MONTHS[curMonth]} ${curYear}`;
+  return `${period}  ·  ${pct}% do mês decorrido`;
+}
+
+// ─────────────────────────────────────────────
+// PERIOD DISPLAY
+// ─────────────────────────────────────────────
+function updatePeriodDisplay(){
+  const lbl = `${MONTHS[curMonth]} ${curYear}`;
+  document.getElementById('pf-display').textContent = lbl;
+  setText('grad-period-title', lbl);
+  setText('mba-period-title',  lbl);
+  setText('founders-period-label', lbl);
+  const pl = progressLabel();
+  setText('grad-progress-label', pl);
+  setText('mba-progress-label',  pl);
+  loadPeriod();
+  recalc();
+  recalcFunnel('g'); recalcFunnel('m');
+  renderCharts();
+}
+
+function changeMonth(dir){
+  savePeriod();
+  curMonth += dir;
+  if(curMonth>11){curMonth=0;curYear++;}
+  if(curMonth<0) {curMonth=11;curYear--;}
+  updatePeriodDisplay();
+}
+
+// ─────────────────────────────────────────────
+// PAGE SWITCH
+// ─────────────────────────────────────────────
+function showPage(name, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('visible'));
+  document.getElementById('page-'+name).classList.add('visible');
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  const nav = document.getElementById('nav-'+name);
+  if(nav) nav.classList.add('active');
+  ['grad','mba','founders'].forEach(t=>{
+    const ct = document.getElementById('ctab-'+t);
+    if(ct) ct.className = 'ctab' + (t===name ? ' on' : '');
+  });
+  setTimeout(renderCharts, 80);
+}
+
+// ─────────────────────────────────────────────
+// RECALC — SMART STATUS WITH DATE INTELLIGENCE
+// ─────────────────────────────────────────────
+function num(id){
+  const el = document.getElementById(id);
+  if(!el) return 0;
+  return parseFloat(el.value.replace(/[^\d.,]/g,'').replace(',','.')) || 0;
+}
+function setText(id,v){ const e=document.getElementById(id); if(e) e.textContent=v; }
+
+function setKpi(prefix, field, val, goal, invertGood){
+  const pct  = goal>0 ? Math.min((val/goal)*100,100) : 0;
+  const cls  = goal>0 ? smartStatus(val,goal,invertGood||false) : 'st-neu';
+  const pctEl= document.getElementById(`${prefix}-pct-${field}`);
+  const barEl= document.getElementById(`${prefix}-bar-${field}`);
+  if(pctEl){
+    pctEl.textContent = goal>0 ? Math.round(pct)+'%' : '—';
+    pctEl.className = 'kpi-pct ' + cls;
+  }
+  if(barEl){
+    barEl.style.width = pct+'%';
+    barEl.style.background = statusColor(cls);
+  }
+}
+
+function recalc(){
+  // GRAD
+  const gLeads = num('g-leads');
+  const gInvest= num('g-invest');
+  const gInsc  = num('g-inscritos');
+  const gMatr  = num('g-matr');
+  setKpi('g','leads',    gLeads,  num('g-goal-leads'));
+  setKpi('g','invest',   gInvest, num('g-goal-invest'));
+  setKpi('g','inscritos',gInsc,   num('g-goal-inscritos'));
+  setKpi('g','matr',     gMatr,   num('g-goal-matr'));
+  // CPL status: lower=better
+  const gCplGoal = num('g-goal-cpl');
+  const gCplEl   = document.getElementById('g-pct-cpl');
+  if(gCplEl && gCplGoal){
+    const gCplVal = num('g-cpl');
+    const cls = gCplVal>0 ? smartStatus(gCplVal,gCplGoal,true) : 'st-neu';
+    gCplEl.className = 'kpi-pct '+cls;
+    gCplEl.textContent = gCplVal>0 ? (gCplVal<=gCplGoal?'Ótimo':'Acima') : '—';
+  }
+
+  // MBA
+  const mLeads = num('m-leads');
+  const mInvest= num('m-invest');
+  const mInsc  = num('m-inscritos');
+  const mMatr  = num('m-matr');
+  setKpi('m','leads',    mLeads,  num('m-goal-leads'));
+  setKpi('m','invest',   mInvest, num('m-goal-invest'));
+  setKpi('m','inscritos',mInsc,   num('m-goal-inscritos'));
+  setKpi('m','matr',     mMatr,   num('m-goal-matr'));
+  const mCplGoal = num('m-goal-cpl');
+  const mCplEl   = document.getElementById('m-pct-cpl');
+  if(mCplEl && mCplGoal){
+    const mCplVal = num('m-cpl');
+    const cls = mCplVal>0 ? smartStatus(mCplVal,mCplGoal,true) : 'st-neu';
+    mCplEl.className = 'kpi-pct '+cls;
+    mCplEl.textContent = mCplVal>0 ? (mCplVal<=mCplGoal?'Ótimo':'Acima') : '—';
+  }
+}
+
+function recalcFunnel(p){
+  const leads = num(`f-${p}-leads`);
+  const insc  = num(`f-${p}-inscritos`);
+  const matr  = num(`f-${p}-matr`);
+  const gLeads= num(`f-${p}-goal-leads`) || 1;
+  const gInsc = num(`f-${p}-goal-inscritos`) || 1;
+  const gMatr = num(`f-${p}-goal-matr`) || 1;
+
+  function setBar(id, val, goal){
+    const pct = Math.min((val/goal)*100, 100);
+    const cls = smartStatus(val, goal, false);
+    const el  = document.getElementById(id);
+    if(el){ el.style.width=pct+'%'; el.style.background=statusColor(cls); }
+  }
+  setBar(`fp-${p}-leads`,    leads, gLeads);
+  setBar(`fp-${p}-inscritos`,insc,  gInsc);
+  setBar(`fp-${p}-matr`,     matr,  gMatr);
+
+  const c1 = leads>0 ? ((insc/leads)*100).toFixed(1)+'%' : '—';
+  const c2 = insc>0  ? ((matr/insc)*100).toFixed(1)+'%'  : '—';
+  setText(`fc-${p}-1`, `Conv. leads→inscritos: ${c1}`);
+  setText(`fc-${p}-2`, `Conv. inscritos→matric.: ${c2}`);
+}
+
+// ─────────────────────────────────────────────
+// CHANNELS
+// ─────────────────────────────────────────────
+function updateChBar(p, ch){
+  const leads = num(`ch-${p}-${ch}-leads`);
+  const goal  = { g:{meta:1000,tiktok:300,google:700}, m:{meta:800,linkedin:600,google:600} };
+  const g = (goal[p]||{})[ch] || 500;
+  const pct = Math.min((leads/g)*100,100);
+  const el  = document.getElementById(`ch-${p}-${ch}-bar`);
+  if(el) el.style.width = pct+'%';
+}
+
+// ─────────────────────────────────────────────
+// CHARTS
+// ─────────────────────────────────────────────
+let chartG=null, chartM=null;
+
+function makeChart(id, label){
+  const ctx = document.getElementById(id);
+  if(!ctx) return null;
+  const days = getDaysInMonth();
+  const labels = Array.from({length:days},(_,i)=>i+1);
+  const key = `chart-${id}-${getPeriodKey()}`;
+  let data;
+  try{ data = JSON.parse(localStorage.getItem(key)||'null'); }catch(e){}
+  if(!data||data.length!==days) data = Array(days).fill(null);
+
+  return new Chart(ctx,{
+    type:'line',
+    data:{
+      labels,
+      datasets:[{
+        label,data,
+        borderColor:'rgba(255,255,255,0.6)',
+        backgroundColor:'rgba(255,255,255,0.04)',
+        fill:true,tension:.4,
+        pointRadius:3,pointHoverRadius:5,
+        pointBackgroundColor:'rgba(255,255,255,0.6)',
+        borderWidth:1.5
+      }]
+    },
+    options:{
+      responsive:true,
+      interaction:{intersect:false,mode:'index'},
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'#111',
+          borderColor:'rgba(255,255,255,0.08)',borderWidth:1,
+          titleColor:'#666',bodyColor:'#f2f2f2',
+          callbacks:{
+            title:c=>`Dia ${c[0].label}`,
+            label:c=>` ${c.parsed.y??0} leads`
+          }
+        }
+      },
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#444',font:{size:9},maxTicksLimit:8}},
+        y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#444',font:{size:9}},beginAtZero:true}
+      }
+    }
+  });
+}
+
+function renderCharts(){
+  if(chartG) chartG.destroy();
+  if(chartM) chartM.destroy();
+  chartG = makeChart('chart-grad','Leads Graduação');
+  chartM = makeChart('chart-mba', 'Leads MBA');
+}
+
+document.addEventListener('click', e=>{
+  const canvas = e.target.closest('canvas');
+  if(!canvas) return;
+  const ci = canvas.id==='chart-grad' ? chartG : chartM;
+  if(!ci) return;
+  const pts = ci.getElementsAtEventForMode(e,'index',{intersect:false},true);
+  if(!pts.length) return;
+  const idx = pts[0].index;
+  const cur = ci.data.datasets[0].data[idx];
+  const val = parseInt(prompt(`Leads — Dia ${idx+1}:`, cur??0));
+  if(isNaN(val)) return;
+  ci.data.datasets[0].data[idx] = val;
+  ci.update();
+});
+
+// ─────────────────────────────────────────────
+// CREATIVES
+// ─────────────────────────────────────────────
+let creId=0, pendingUpload=null;
+const CH_OPTS={
+  grad:['Meta Ads','TikTok Ads','Google Ads'],
+  mba: ['Meta Ads','LinkedIn Ads','Google Ads']
+};
+
+function addCreative(tab){
+  const id=++creId;
+  const opts=CH_OPTS[tab].map((c,i)=>`<option value="${c}"${i?'':' selected'}>${c}</option>`).join('');
+  const card=document.createElement('div');
+  card.className='cre-card'; card.id=`cre-${id}`;
+  card.innerHTML=`
+    <div class="cre-media" id="cre-media-${id}">
+      <span class="cre-badge" id="cre-badge-${id}">${CH_OPTS[tab][0]}</span>
+      <div class="cre-ph" id="cre-ph-${id}" onclick="triggerUpload(${id})" style="cursor:pointer;z-index:1;position:relative;">
+        <div class="cre-ph-icon">+</div>
+        <div class="cre-ph-txt">Imagem ou vídeo</div>
+      </div>
+      <img id="cre-img-${id}" style="display:none;" alt="" onclick="triggerUpload(${id})" title="Trocar">
+      <video id="cre-vid-${id}" style="display:none;" controls playsinline></video>
+    </div>
+    <div class="cre-body">
+      <div class="cre-top">
+        <div class="cre-name"><input type="text" value="Criativo ${id}" placeholder="Nome"></div>
+        <button class="cre-del" onclick="document.getElementById('cre-${id}').remove()">✕</button>
+      </div>
+      <select class="ch-sel" id="cre-ch-${id}" onchange="updateCreBadge(${id})">
+        ${opts}
+      </select>
+      <div class="cre-metrics">
+        <div class="cm"><input type="text" value="—" placeholder="R$"><div class="cm-lbl">Gasto</div></div>
+        <div class="cm"><input type="text" value="—" placeholder="0"><div class="cm-lbl">Leads</div></div>
+        <div class="cm"><input type="text" value="—" placeholder="R$"><div class="cm-lbl">CPL</div></div>
+      </div>
+    </div>`;
+  document.getElementById(`creatives-${tab}`).appendChild(card);
+}
+
+function updateCreBadge(id){
+  const sel=document.getElementById(`cre-ch-${id}`);
+  const badge=document.getElementById(`cre-badge-${id}`);
+  if(sel&&badge) badge.textContent=sel.value;
+}
+
+function triggerUpload(id){ pendingUpload=id; document.getElementById('file-input').click(); }
+
+function handleFile(e){
+  const file=e.target.files[0];
+  if(!file||!pendingUpload) return;
+  const pid=pendingUpload;
+  const url=URL.createObjectURL(file);
+  const isVid=file.type.startsWith('video/');
+  const ph=document.getElementById(`cre-ph-${pid}`);
+  const img=document.getElementById(`cre-img-${pid}`);
+  const vid=document.getElementById(`cre-vid-${pid}`);
+  const media=document.getElementById(`cre-media-${pid}`);
+  if(ph) ph.style.display='none';
+  const old=document.getElementById(`swap-${pid}`);
+  if(old) old.remove();
+  if(isVid){
+    if(img) img.style.display='none';
+    if(vid){
+      vid.src=url;
+      vid.style.cssText='display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;cursor:default;';
+      vid.controls=true;
+    }
+    if(media) media.style.background='#000';
+  } else {
+    if(vid){vid.pause();vid.style.display='none';}
+    if(img){ img.src=url; img.style.cssText='display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;cursor:pointer;'; }
+  }
+  const btn=document.createElement('button');
+  btn.id=`swap-${pid}`; btn.className='swap-btn';
+  btn.textContent='Trocar';
+  btn.onclick=ev=>{ev.stopPropagation();triggerUpload(pid);};
+  if(media) media.appendChild(btn);
+  e.target.value='';
+}
+
+// ─────────────────────────────────────────────
+// FOUNDERS
+// ─────────────────────────────────────────────
+let curEdition = 4;
+let editionIdCounter = 4; // auto-increment ID, never reused
+const pessoas = { convidados: {}, confirmados: {}, pagantes: {} };
+
+// edition data store keyed by edition ID
+const editionData = {
+  1: { nome: '1ª Edição', data: '', local: '', cap: '100' },
+  2: { nome: '2ª Edição', data: '', local: '', cap: '100' },
+  3: { nome: '3ª Edição', data: '', local: '', cap: '100' },
+  4: { nome: '4ª Edição', data: '22/04/2026', local: 'São Paulo, SP', cap: '100' },
+};
+let pessoaId = 0;
+
+function buildEditionTab(id) {
+  const wrap = document.createElement('div');
+  wrap.className = 'ed-tab-wrap';
+  wrap.id = `ed-wrap-${id}`;
+  wrap.style.cssText = 'display:flex;align-items:center;gap:2px;';
+
+  const btn = document.createElement('button');
+  btn.className = 'ed-tab';
+  btn.id = `ed-tab-${id}`;
+  btn.dataset.ed = id;
+  // editable name inline
+  btn.innerHTML = `<span class="ed-tab-name" id="ed-name-${id}" contenteditable="true" spellcheck="false" onclick="event.stopPropagation()" onblur="saveEditionName(${id},this.textContent.trim())" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">${editionData[id]?.nome || `${id}ª Edição`}</span>`;
+  btn.onclick = () => switchEdition(id);
+
+  const del = document.createElement('button');
+  del.className = 'ed-del';
+  del.textContent = '✕';
+  del.title = 'Apagar edição';
+  del.onclick = (e) => { e.stopPropagation(); deleteEdition(id); };
+
+  wrap.appendChild(btn);
+  wrap.appendChild(del);
+  return wrap;
+}
+
+function saveEditionName(id, val) {
+  if (!val) return;
+  if (!editionData[id]) editionData[id] = {};
+  editionData[id].nome = val;
+  const span = document.getElementById(`ed-name-${id}`);
+  if (span && !span.textContent.trim()) span.textContent = val;
+}
+
+function switchEdition(id) {
+  // Save current fields before switching
+  saveCurrentEditionFields();
+  curEdition = id;
+  document.querySelectorAll('.ed-tab').forEach(b => b.classList.remove('on'));
+  const btn = document.getElementById(`ed-tab-${id}`);
+  if (btn) btn.classList.add('on');
+  loadCurrentEditionFields();
+  ['convidados','confirmados','pagantes'].forEach(t => renderLista(t));
+  recalcFounders();
+}
+
+function saveCurrentEditionFields() {
+  if (!editionData[curEdition]) editionData[curEdition] = {};
+  const d = editionData[curEdition];
+  ['ev-nome','ev-data','ev-local','ev-cap',
+   'ev-convidados','ev-confirmados','ev-pagantes',
+   'ev-meta-conv','ev-meta-conf','ev-meta-pag','ev-ticket'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) d[id] = el.value;
+  });
+}
+
+function loadCurrentEditionFields() {
+  const d = editionData[curEdition] || {};
+  const defaults = {
+    'ev-nome': `${curEdition}ª Edição`,
+    'ev-data': '', 'ev-local': '', 'ev-cap': '100',
+    'ev-convidados': '0', 'ev-confirmados': '0', 'ev-pagantes': '0',
+    'ev-meta-conv': '200', 'ev-meta-conf': '100', 'ev-meta-pag': '50',
+    'ev-ticket': 'R$ —'
+  };
+  Object.keys(defaults).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = d[id] !== undefined ? d[id] : defaults[id];
+  });
+}
+
+function addEdition() {
+  saveCurrentEditionFields();
+  editionIdCounter++;
+  const id = editionIdCounter;
+  editionData[id] = { nome: `${id}ª Edição`, data: '', local: '', cap: '100' };
+  pessoas.convidados[id] = [];
+  pessoas.confirmados[id] = [];
+  pessoas.pagantes[id] = [];
+
+  const tabs = document.getElementById('edition-tabs');
+  document.querySelectorAll('.ed-tab').forEach(b => b.classList.remove('on'));
+
+  const wrap = buildEditionTab(id);
+  tabs.appendChild(wrap);
+
+  curEdition = id;
+  document.getElementById(`ed-tab-${id}`).classList.add('on');
+  loadCurrentEditionFields();
+  ['convidados','confirmados','pagantes'].forEach(t => renderLista(t));
+  recalcFounders();
+}
+
+function deleteEdition(id) {
+  const tabs = document.getElementById('edition-tabs');
+  const allWraps = Array.from(tabs.querySelectorAll('.ed-tab-wrap'));
+  if (allWraps.length <= 1) {
+    alert('É necessário manter ao menos uma edição.');
+    return;
+  }
+  // Find another edition to switch to
+  const others = allWraps.filter(w => w.id !== `ed-wrap-${id}`);
+  const nextWrap = others[others.length - 1];
+  const nextId = parseInt(nextWrap.querySelector('.ed-tab').dataset.ed);
+
+  // Remove from DOM
+  const wrap = document.getElementById(`ed-wrap-${id}`);
+  if (wrap) wrap.remove();
+
+  // Clean data
+  delete editionData[id];
+  delete pessoas.convidados[id];
+  delete pessoas.confirmados[id];
+  delete pessoas.pagantes[id];
+
+  // Switch to next
+  curEdition = nextId;
+  document.querySelectorAll('.ed-tab').forEach(b => b.classList.remove('on'));
+  const nextBtn = document.getElementById(`ed-tab-${nextId}`);
+  if (nextBtn) nextBtn.classList.add('on');
+  loadCurrentEditionFields();
+  ['convidados','confirmados','pagantes'].forEach(t => renderLista(t));
+  recalcFounders();
+}
+
+function recalcFounders(){
+  const conv=parseFloat(document.getElementById('ev-convidados')?.value)||0;
+  const conf=parseFloat(document.getElementById('ev-confirmados')?.value)||0;
+  const pag =parseFloat(document.getElementById('ev-pagantes')?.value)||0;
+  const cap =parseFloat(document.getElementById('ev-cap')?.value)||100;
+  const mConv=parseFloat(document.getElementById('ev-meta-conv')?.value)||200;
+  const mConf=parseFloat(document.getElementById('ev-meta-conf')?.value)||100;
+  const mPag =parseFloat(document.getElementById('ev-meta-pag')?.value)||50;
+
+  function setBar(id, val, goal){
+    const pct=Math.min((val/goal)*100,100);
+    const cls=smartStatus(val,goal,false);
+    const el=document.getElementById(id);
+    if(el){el.style.width=pct+'%';el.style.background=statusColor(cls);}
+    const pctEl=document.getElementById(id.replace('ev-bar-','ev-pct-'));
+    if(pctEl){pctEl.textContent=Math.round(pct)+'%';pctEl.style.color=statusColor(cls);}
+  }
+  setBar('ev-bar-conv',conv,mConv);
+  setBar('ev-bar-conf',conf,mConf);
+  setBar('ev-bar-pag', pag, mPag);
+
+  setText('ev-tx-conf', conv>0?((conf/conv)*100).toFixed(1)+'%':'—%');
+  setText('ev-tx-pag',  conf>0?((pag/conf)*100).toFixed(1)+'%':'—%');
+  setText('ev-tx-ocup', cap>0?((conf/cap)*100).toFixed(1)+'%':'—%');
+  setText('ev-noshow',  conf>0?String(conf-pag):'—');
+
+  const tickStr=document.getElementById('ev-ticket')?.value||'';
+  const ticket=parseFloat(tickStr.replace(/[^\d.,]/g,'').replace(',','.'));
+  setText('ev-receita', (!isNaN(ticket)&&ticket>0&&pag>0)?'R$ '+(ticket*pag).toLocaleString('pt-BR',{minimumFractionDigits:0}):'R$ —');
+}
+
+function addPessoa(tipo){
+  if(!pessoas[tipo][curEdition]) pessoas[tipo][curEdition]=[];
+  const id=++pessoaId;
+  pessoas[tipo][curEdition].push({id,nome:''});
+  renderLista(tipo);
+  const kpiMap={convidados:'ev-convidados',confirmados:'ev-confirmados',pagantes:'ev-pagantes'};
+  const el=document.getElementById(kpiMap[tipo]);
+  if(el){el.value=String((parseInt(el.value)||0)+1);recalcFounders();}
+  setTimeout(()=>{ const inp=document.getElementById(`p-inp-${id}`); if(inp) inp.focus(); },50);
+}
+
+function removePessoa(tipo,id){
+  if(!pessoas[tipo][curEdition]) return;
+  pessoas[tipo][curEdition]=pessoas[tipo][curEdition].filter(p=>p.id!==id);
+  renderLista(tipo);
+  const kpiMap={convidados:'ev-convidados',confirmados:'ev-confirmados',pagantes:'ev-pagantes'};
+  const el=document.getElementById(kpiMap[tipo]);
+  if(el){const v=parseInt(el.value)||0;if(v>0)el.value=String(v-1);recalcFounders();}
+}
+
+function renderLista(tipo){
+  const c=document.getElementById(`list-${tipo}`);
+  if(!c) return;
+  const list=pessoas[tipo][curEdition]||[];
+  c.innerHTML='';
+  list.forEach((p,i)=>{
+    const row=document.createElement('div');
+    row.className='pessoa-row';
+    row.innerHTML=`<span class="pessoa-num">${i+1}.</span><input id="p-inp-${p.id}" type="text" value="${p.nome.replace(/"/g,'&quot;')}" placeholder="Nome do participante" oninput="onPessoaInput('${tipo}','${p.id}',this.value)"><button class="pessoa-del" onclick="removePessoa('${tipo}','${p.id}')">✕</button>`;
+    c.appendChild(row);
+  });
+}
+
+// ─────────────────────────────────────────────
+// AUTH GUARD
+// ─────────────────────────────────────────────
+let currentUser = null;
+
+function checkAuth() {
+  const token = localStorage.getItem('pib_token');
+  if (!token) { window.location.replace('/login.html'); return false; }
+  try { currentUser = JSON.parse(localStorage.getItem('pib_user') || 'null'); } catch {}
+  return true;
+}
+
+function canEdit() {
+  const papel = currentUser?.profile?.papel;
+  return papel === 'admin' || papel === 'editor';
+}
+
+function renderUserBar() {
+  const bar = document.getElementById('user-bar');
+  if (!bar || !currentUser) return;
+  const nome = currentUser.profile?.nome || currentUser.email || '—';
+  const papel = currentUser.profile?.papel || 'viewer';
+  bar.innerHTML = `
+    <span style="font-size:11px;color:var(--text2);">${nome}</span>
+    <span style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;padding:2px 7px;background:var(--s2);border:1px solid var(--border);border-radius:4px;">${papel}</span>
+    ${papel === 'admin' ? `<button onclick="showUsersModal()" style="background:none;border:none;color:var(--text3);font-size:11px;cursor:pointer;padding:3px 8px;border-radius:5px;transition:color .15s;" onmouseenter="this.style.color='var(--text)'" onmouseleave="this.style.color='var(--text3)'">Usuários</button>` : ''}
+    <button onclick="logout()" style="background:none;border:none;color:var(--text3);font-size:11px;cursor:pointer;padding:3px 8px;border-radius:5px;transition:color .15s;" onmouseenter="this.style.color='var(--text)'" onmouseleave="this.style.color='var(--text3)'">Sair</button>
+  `;
+}
+
+async function logout() {
+  try { await API.logout(); } catch { API.logout(); }
+}
+
+// ─────────────────────────────────────────────
+// SAVE / LOAD  (Supabase)
+// ─────────────────────────────────────────────
+let _saveTimer = null;
+let _saving = false;
+
+function collectDados() {
+  const dados = {};
+  document.querySelectorAll('input[type=text],input[type=date],textarea').forEach(el => {
+    if (el.id) dados[el.id] = el.value;
+  });
+  return dados;
+}
+
+function applyDados(dados) {
+  if (!dados) return;
+  Object.keys(dados).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = dados[id];
+  });
+}
+
+// Debounced auto-save: waits 1.5s after last change
+function scheduleSave() {
+  clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(() => saveAll(true), 1500);
+}
+
+async function savePeriod() {
+  if (!canEdit()) return;
+  const dados = collectDados();
+  // Save all three tabs' data under their section prefix
+  const gradDados = {}, mbaDados = {};
+  Object.keys(dados).forEach(k => {
+    if (k.startsWith('g-') || k.startsWith('f-g-') || k.startsWith('ch-g-') || k === 'notes-grad') gradDados[k] = dados[k];
+    else if (k.startsWith('m-') || k.startsWith('f-m-') || k.startsWith('ch-m-') || k === 'notes-mba') mbaDados[k] = dados[k];
+  });
+  // Also save shared fields
+  const sharedDados = {};
+  ['today-input'].forEach(k => { if (dados[k]) sharedDados[k] = dados[k]; });
+
+  await Promise.all([
+    API.saveState('grad', curMonth, curYear, { ...gradDados, ...sharedDados }),
+    API.saveState('mba',  curMonth, curYear, { ...mbaDados,  ...sharedDados }),
+  ]);
+
+  // Save chart data
+  if (chartG?.data?.datasets?.[0]?.data) {
+    await API.saveChart('grad', curMonth, curYear, chartG.data.datasets[0].data);
+  }
+  if (chartM?.data?.datasets?.[0]?.data) {
+    await API.saveChart('mba', curMonth, curYear, chartM.data.datasets[0].data);
+  }
+}
+
+async function loadPeriod() {
+  showLoadingOverlay(true);
+  try {
+    const [gradDados, mbaDados, gradChart, mbaChart] = await Promise.all([
+      API.loadState('grad', curMonth, curYear),
+      API.loadState('mba',  curMonth, curYear),
+      API.loadChart('grad', curMonth, curYear),
+      API.loadChart('mba',  curMonth, curYear),
+    ]);
+
+    applyDados(gradDados);
+    applyDados(mbaDados);
+
+    // Restore chart points after charts are rendered
+    if (gradChart && chartG) {
+      chartG.data.datasets[0].data = gradChart;
+      chartG.update();
+    }
+    if (mbaChart && chartM) {
+      chartM.data.datasets[0].data = mbaChart;
+      chartM.update();
+    }
+  } catch (e) {
+    console.error('loadPeriod error:', e);
+  } finally {
+    showLoadingOverlay(false);
+  }
+}
+
+async function saveAll(silent = false) {
+  if (!canEdit()) return;
+  if (_saving) return;
+  _saving = true;
+  const btn = document.getElementById('save-btn');
+  if (btn && !silent) { btn.textContent = 'Salvando…'; btn.disabled = true; }
+
+  try {
+    await savePeriod();
+    await saveFoundersState();
+    if (btn) {
+      btn.textContent = 'Salvo'; btn.classList.add('ok');
+      setTimeout(() => { btn.textContent = 'Salvar'; btn.classList.remove('ok'); btn.disabled = false; }, 2000);
+    }
+  } catch (e) {
+    console.error('saveAll error:', e);
+    if (btn) { btn.textContent = 'Erro'; setTimeout(() => { btn.textContent = 'Salvar'; btn.disabled = false; }, 2000); }
+  } finally {
+    _saving = false;
+  }
+}
+
+// ─────────────────────────────────────────────
+// FOUNDERS — API INTEGRATION
+// ─────────────────────────────────────────────
+let _foundersEditions = []; // cache from API
+
+async function loadFoundersFromAPI() {
+  try {
+    _foundersEditions = await API.getEditions();
+    const tabs = document.getElementById('edition-tabs');
+    tabs.innerHTML = '';
+
+    if (!_foundersEditions.length) {
+      // Create default edition
+      await API.createEdition({ nome: '1ª Edição', data_evento: '', local: 'São Paulo, SP', capacidade: 100 });
+      _foundersEditions = await API.getEditions();
+    }
+
+    _foundersEditions.forEach(ed => {
+      editionData[ed.edition_key] = ed;
+      const wrap = buildEditionTab(ed.edition_key);
+      tabs.appendChild(wrap);
+    });
+
+    // Activate last edition
+    const lastKey = _foundersEditions[_foundersEditions.length - 1].edition_key;
+    curEdition = lastKey;
+    const activeBtn = document.getElementById(`ed-tab-${lastKey}`);
+    if (activeBtn) activeBtn.classList.add('on');
+
+    await loadFoundersPessoas(curEdition);
+    loadCurrentEditionFields();
+    ['convidados','confirmados','pagantes'].forEach(t => renderLista(t));
+    recalcFounders();
+  } catch (e) {
+    console.error('loadFoundersFromAPI error:', e);
+  }
+}
+
+async function loadFoundersPessoas(key) {
+  try {
+    const list = await API.getPessoas(key);
+    pessoas.convidados[key] = list.filter(p => p.tipo === 'convidados').map(p => ({ id: p.id, nome: p.nome, _dbId: p.id }));
+    pessoas.confirmados[key] = list.filter(p => p.tipo === 'confirmados').map(p => ({ id: p.id, nome: p.nome, _dbId: p.id }));
+    pessoas.pagantes[key]    = list.filter(p => p.tipo === 'pagantes').map(p => ({ id: p.id, nome: p.nome, _dbId: p.id }));
+  } catch (e) { console.error('loadFoundersPessoas error:', e); }
+}
+
+async function saveFoundersState() {
+  if (!canEdit()) return;
+  saveCurrentEditionFields();
+  const ed = editionData[curEdition];
+  if (!ed) return;
+  try {
+    await API.updateEdition(curEdition, {
+      nome:        ed['ev-nome']        || ed.nome || '',
+      data_evento: ed['ev-data']        || ed.data_evento || '',
+      local:       ed['ev-local']       || ed.local || '',
+      capacidade:  parseInt(ed['ev-cap']||ed.capacidade) || 100,
+      meta_conv:   parseInt(ed['ev-meta-conv']||ed.meta_conv) || 200,
+      meta_conf:   parseInt(ed['ev-meta-conf']||ed.meta_conf) || 100,
+      meta_pag:    parseInt(ed['ev-meta-pag'] ||ed.meta_pag)  || 50,
+      convidados:  parseInt(ed['ev-convidados']||0),
+      confirmados: parseInt(ed['ev-confirmados']||0),
+      pagantes:    parseInt(ed['ev-pagantes']||0),
+      ticket:      ed['ev-ticket'] || '',
+      notas:       ed['notes-founders'] || document.getElementById('notes-founders')?.value || '',
+    });
+  } catch (e) { console.error('saveFoundersState error:', e); }
+}
+
+// Override addEdition to use API
+async function addEdition() {
+  saveCurrentEditionFields();
+  try {
+    const newEd = await API.createEdition({
+      nome: '', data_evento: '', local: 'São Paulo, SP', capacidade: 100
+    });
+    if (!newEd) return;
+    editionData[newEd.edition_key] = newEd;
+    pessoas.convidados[newEd.edition_key] = [];
+    pessoas.confirmados[newEd.edition_key] = [];
+    pessoas.pagantes[newEd.edition_key] = [];
+
+    const tabs = document.getElementById('edition-tabs');
+    document.querySelectorAll('.ed-tab').forEach(b => b.classList.remove('on'));
+    const wrap = buildEditionTab(newEd.edition_key);
+    tabs.appendChild(wrap);
+
+    curEdition = newEd.edition_key;
+    document.getElementById(`ed-tab-${newEd.edition_key}`)?.classList.add('on');
+    loadCurrentEditionFields();
+    ['convidados','confirmados','pagantes'].forEach(t => renderLista(t));
+    recalcFounders();
+  } catch (e) { console.error('addEdition error:', e); }
+}
+
+// Override deleteEdition to use API
+async function deleteEdition(id) {
+  const tabs = document.getElementById('edition-tabs');
+  const allWraps = Array.from(tabs.querySelectorAll('.ed-tab-wrap'));
+  if (allWraps.length <= 1) { alert('É necessário manter ao menos uma edição.'); return; }
+  try {
+    await API.deleteEdition(id);
+    const wrap = document.getElementById(`ed-wrap-${id}`);
+    if (wrap) wrap.remove();
+    delete editionData[id];
+    delete pessoas.convidados[id];
+    delete pessoas.confirmados[id];
+    delete pessoas.pagantes[id];
+    // Switch to another
+    const remaining = Array.from(document.querySelectorAll('.ed-tab'));
+    if (remaining.length) {
+      const nextId = parseInt(remaining[remaining.length - 1].dataset.ed);
+      curEdition = nextId;
+      document.querySelectorAll('.ed-tab').forEach(b => b.classList.remove('on'));
+      document.getElementById(`ed-tab-${nextId}`)?.classList.add('on');
+      await loadFoundersPessoas(nextId);
+      loadCurrentEditionFields();
+      ['convidados','confirmados','pagantes'].forEach(t => renderLista(t));
+      recalcFounders();
+    }
+  } catch (e) { alert(e.message || 'Erro ao apagar edição'); }
+}
+
+// Override addPessoa to use API
+async function addPessoa(tipo) {
+  if (!canEdit()) return;
+  try {
+    const p = await API.addPessoa(curEdition, tipo, '');
+    if (!p) return;
+    if (!pessoas[tipo][curEdition]) pessoas[tipo][curEdition] = [];
+    pessoas[tipo][curEdition].push({ id: p.id, nome: p.nome, _dbId: p.id });
+    renderLista(tipo);
+    const kpiMap = { convidados:'ev-convidados', confirmados:'ev-confirmados', pagantes:'ev-pagantes' };
+    const el = document.getElementById(kpiMap[tipo]);
+    if (el) { el.value = String((parseInt(el.value)||0)+1); recalcFounders(); }
+    setTimeout(() => { const inp = document.getElementById(`p-inp-${p.id}`); if (inp) inp.focus(); }, 50);
+  } catch (e) { console.error('addPessoa error:', e); }
+}
+
+// Override removePessoa to use API
+async function removePessoa(tipo, id) {
+  if (!canEdit()) return;
+  try {
+    await API.deletePessoa(id);
+    if (!pessoas[tipo][curEdition]) return;
+    pessoas[tipo][curEdition] = pessoas[tipo][curEdition].filter(p => p.id !== id);
+    renderLista(tipo);
+    const kpiMap = { convidados:'ev-convidados', confirmados:'ev-confirmados', pagantes:'ev-pagantes' };
+    const el = document.getElementById(kpiMap[tipo]);
+    if (el) { const v = parseInt(el.value)||0; if (v>0) el.value=String(v-1); recalcFounders(); }
+  } catch (e) { console.error('removePessoa error:', e); }
+}
+
+// Auto-save nome de pessoa ao digitar
+function onPessoaInput(tipo, id, nome) {
+  const p = (pessoas[tipo][curEdition]||[]).find(x => x.id === id);
+  if (p) p.nome = nome;
+  clearTimeout(p?._saveTimer);
+  if (p) p._saveTimer = setTimeout(() => API.updatePessoa(id, nome), 1200);
+}
+
+// ─────────────────────────────────────────────
+// USERS MODAL (admin only)
+// ─────────────────────────────────────────────
+async function showUsersModal() {
+  let modal = document.getElementById('users-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'users-modal';
+    modal.style.cssText = `
+      position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:500;
+      display:flex;align-items:center;justify-content:center;padding:20px;
+    `;
+    document.body.appendChild(modal);
+  }
+
+  const users = await API.getUsers();
+  modal.innerHTML = `
+    <div style="background:var(--s1);border:1px solid var(--border2);border-radius:14px;padding:28px;width:100%;max-width:480px;max-height:80vh;overflow-y:auto;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;">Usuários</div>
+        <button onclick="document.getElementById('users-modal').remove()" style="background:none;border:none;color:var(--text3);font-size:16px;cursor:pointer;">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px;">
+        ${users.map(u => `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--s2);border-radius:8px;border:1px solid var(--border);">
+            <div>
+              <div style="font-size:13px;font-weight:600;">${u.nome}</div>
+              <div style="font-size:11px;color:var(--text3);">${u.email} · ${u.papel}</div>
+            </div>
+            ${u.id !== currentUser?.id ? `<button onclick="removeUser('${u.id}')" style="background:none;border:none;color:var(--text3);font-size:12px;cursor:pointer;padding:4px 8px;border-radius:5px;transition:color .15s;" onmouseenter="this.style.color='var(--bad)'" onmouseleave="this.style.color='var(--text3)'">Remover</button>` : '<span style="font-size:10px;color:var(--text3);">você</span>'}
+          </div>
+        `).join('')}
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:18px;">
+        <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:12px;">Adicionar usuário</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <input id="new-nome" type="text" placeholder="Nome" style="background:var(--s2);border:1px solid var(--border);border-radius:7px;padding:9px 12px;color:var(--text);font-size:12px;outline:none;font-family:'DM Sans',sans-serif;">
+          <input id="new-email" type="email" placeholder="Email" style="background:var(--s2);border:1px solid var(--border);border-radius:7px;padding:9px 12px;color:var(--text);font-size:12px;outline:none;font-family:'DM Sans',sans-serif;">
+          <input id="new-senha" type="password" placeholder="Senha" style="background:var(--s2);border:1px solid var(--border);border-radius:7px;padding:9px 12px;color:var(--text);font-size:12px;outline:none;font-family:'DM Sans',sans-serif;">
+          <select id="new-papel" style="background:var(--s2);border:1px solid var(--border);border-radius:7px;padding:9px 12px;color:var(--text);font-size:12px;outline:none;font-family:'DM Sans',sans-serif;">
+            <option value="editor">Editor</option>
+            <option value="viewer">Visualizador</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <button onclick="createUser()" style="width:100%;padding:10px;background:var(--text);color:var(--bg);border:none;border-radius:7px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;cursor:pointer;">Criar usuário</button>
+        <div id="users-msg" style="font-size:11px;margin-top:8px;"></div>
+      </div>
+    </div>
+  `;
+  modal.onclick = e => { if (e.target === modal) modal.remove(); };
+}
+
+async function removeUser(id) {
+  if (!confirm('Remover este usuário?')) return;
+  try {
+    await API.deleteUser(id);
+    showUsersModal();
+  } catch (e) { alert(e.message); }
+}
+
+async function createUser() {
+  const nome  = document.getElementById('new-nome')?.value.trim();
+  const email = document.getElementById('new-email')?.value.trim();
+  const senha = document.getElementById('new-senha')?.value;
+  const papel = document.getElementById('new-papel')?.value;
+  const msg   = document.getElementById('users-msg');
+  if (!nome || !email || !senha) { if(msg){msg.style.color='var(--bad)';msg.textContent='Preencha todos os campos.';} return; }
+  try {
+    await API.createUser(email, senha, nome, papel);
+    if(msg){msg.style.color='var(--good)';msg.textContent=`Usuário ${nome} criado com sucesso.`;}
+    setTimeout(showUsersModal, 1200);
+  } catch (e) { if(msg){msg.style.color='var(--bad)';msg.textContent=e.message;} }
+}
+
+// ─────────────────────────────────────────────
+// LOADING OVERLAY
+// ─────────────────────────────────────────────
+function showLoadingOverlay(show) {
+  let ov = document.getElementById('loading-overlay');
+  if (show) {
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'loading-overlay';
+      ov.style.cssText = `
+        position:fixed;inset:0;background:rgba(8,8,8,0.7);z-index:400;
+        display:flex;align-items:center;justify-content:center;
+        backdrop-filter:blur(4px);
+      `;
+      ov.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
+        <div style="width:28px;height:28px;border:2px solid rgba(255,255,255,0.1);border-top-color:rgba(255,255,255,0.6);border-radius:50%;animation:spin .7s linear infinite;"></div>
+        <div style="font-size:12px;color:var(--text2);">Carregando dados…</div>
+      </div>`;
+      document.body.appendChild(ov);
+    }
+  } else {
+    if (ov) ov.remove();
+  }
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', async () => {
+  if (!checkAuth()) return;
+  renderUserBar();
+  initDate();
+  renderCharts();
+
+  // Wire auto-save on every input change
+  document.addEventListener('input', e => {
+    const el = e.target;
+    if (!el.id || el.closest('#users-modal')) return;
+    scheduleSave();
+  });
+
+  // Load period data
+  await loadPeriod();
+
+  // Load founders from API
+  await loadFoundersFromAPI();
+
+  updatePeriodDisplay();
+  recalc();
+  recalcFunnel('g'); recalcFunnel('m');
+});
+</script>
+</body>
+</html>
